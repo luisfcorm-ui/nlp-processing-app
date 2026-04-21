@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NLP App</title>
+  <style>
+    body { font-family: Arial, sans-serif; background:#0b1020; color:#e8eefc; margin:0; padding:40px; }
+    .wrap { max-width:1000px; margin:0 auto; }
+    .card { background:#121a31; border:1px solid #24304f; border-radius:16px; padding:24px; margin-bottom:20px; }
+    textarea { width:100%; min-height:180px; border-radius:12px; border:1px solid #314269; padding:16px; background:#0f1730; color:#fff; }
+    button { background:#5b8cff; color:white; border:none; border-radius:12px; padding:14px 20px; font-weight:700; cursor:pointer; }
+    .grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+    .pill { display:inline-block; padding:6px 10px; background:#1c2747; border-radius:999px; margin:4px 6px 0 0; }
+    h1,h2,h3 { margin-top:0; }
+    pre { white-space:pre-wrap; word-wrap:break-word; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>Aplicación de Procesamiento del Lenguaje Natural</h1>
+      <p>Analiza sentimiento, resumen, keywords, entidades y clasificación básica.</p>
+      <form method="post" action="/analyze">
+        <textarea name="text" placeholder="Pega aquí tu texto...">{{ text }}</textarea><br><br>
+        <button type="submit">Analizar texto</button>
+      </form>
+    </div>
+
+    {% if result %}
+    <div class="grid">
+      <div class="card">
+        <h2>Sentimiento</h2>
+        <p><strong>Etiqueta:</strong> {{ result.sentiment.label }}</p>
+        <p><strong>Polaridad:</strong> {{ result.sentiment.polarity }}</p>
+        <p><strong>Subjetividad:</strong> {{ result.sentiment.subjectivity }}</p>
+        <p><strong>Clasificación:</strong> {{ result.classification }}</p>
+      </div>
+      <div class="card">
+        <h2>Métrica básica</h2>
+        <p><strong>Caracteres:</strong> {{ result.length.characters }}</p>
+        <p><strong>Palabras:</strong> {{ result.length.words }}</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Resumen</h2>
+      <p>{{ result.summary }}</p>
+    </div>
+
+    <div class="card">
+      <h2>Keywords</h2>
+      {% for kw in result.keywords %}
+        <span class="pill">{{ kw }}</span>
+      {% endfor %}
+    </div>
+
+    <div class="card">
+      <h2>Entidades detectadas</h2>
+      {% for e in result.entities_like %}
+        <span class="pill">{{ e.text }} ({{ e.count }})</span>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+</body>
+</html>
