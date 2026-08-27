@@ -1,0 +1,14 @@
+services:
+  nlp-api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      NLP_DEVICE: cpu
+      NLP_ENVIRONMENT: development
+    volumes:
+      - huggingface-cache:/models/huggingface
+    restart: unless-stopped
+
+volumes:
+  huggingface-cache:

@@ -1,0 +1,7 @@
+# The ML layer is separate so CI and API-only tooling do not download large models.
+pysentimiento>=0.7,<1
+transformers>=4.44,<5
+torch>=2.3,<3
+sentencepiece>=0.2,<1
+protobuf>=5,<7
+accelerate>=0.34,<2

@@ -3,65 +3,114 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>NLP App</title>
-  <style>
-    body { font-family: Arial, sans-serif; background:#0b1020; color:#e8eefc; margin:0; padding:40px; }
-    .wrap { max-width:1000px; margin:0 auto; }
-    .card { background:#121a31; border:1px solid #24304f; border-radius:16px; padding:24px; margin-bottom:20px; }
-    textarea { width:100%; min-height:180px; border-radius:12px; border:1px solid #314269; padding:16px; background:#0f1730; color:#fff; }
-    button { background:#5b8cff; color:white; border:none; border-radius:12px; padding:14px 20px; font-weight:700; cursor:pointer; }
-    .grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
-    .pill { display:inline-block; padding:6px 10px; background:#1c2747; border-radius:999px; margin:4px 6px 0 0; }
-    h1,h2,h3 { margin-top:0; }
-    pre { white-space:pre-wrap; word-wrap:break-word; }
-  </style>
+  <meta name="description" content="Análisis de texto en español con modelos Transformer">
+  <title>NLP Processing App</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/app.css">
 </head>
 <body>
-  <div class="wrap">
-    <div class="card">
-      <h1>Aplicación de Procesamiento del Lenguaje Natural</h1>
-      <p>Analiza sentimiento, resumen, keywords, entidades y clasificación básica.</p>
-      <form method="post" action="/analyze">
-        <textarea name="text" placeholder="Pega aquí tu texto...">{{ text }}</textarea><br><br>
-        <button type="submit">Analizar texto</button>
+  <main class="shell">
+    <header class="hero">
+      <div class="eyebrow"><span class="status-dot"></span> Motor Transformer · v{{ version }}</div>
+      <h1>Entiende el texto.<br><span>Con contexto.</span></h1>
+      <p class="hero-copy">Sentimiento, intención, entidades, palabras clave y resumen para textos en español.</p>
+    </header>
+
+    <section class="panel composer" aria-labelledby="analysis-title">
+      <div class="section-heading">
+        <div>
+          <p class="kicker">Entrada</p>
+          <h2 id="analysis-title">Texto para analizar</h2>
+        </div>
+        <span id="char-count" class="counter">0 / {{ "{:,}".format(max_text_chars) }}</span>
+      </div>
+
+      <form id="analysis-form">
+        <label class="sr-only" for="text">Texto</label>
+        <textarea id="text" name="text" maxlength="{{ max_text_chars }}" required
+          placeholder="Ejemplo: El equipo de Acme resolvió el problema en Ciudad de México y el servicio fue excelente."></textarea>
+
+        <div class="controls">
+          <label class="field grow">
+            <span>Etiquetas de clasificación</span>
+            <input id="labels" value="{{ default_labels }}">
+          </label>
+          <label class="field compact">
+            <span>Frases del resumen</span>
+            <select id="summary-sentences">
+              <option value="1">1</option>
+              <option value="2" selected>2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+            </select>
+          </label>
+          <button id="submit" type="submit">
+            <span class="button-label">Analizar</span>
+            <span class="button-loader" aria-hidden="true"></span>
+          </button>
+        </div>
       </form>
-    </div>
+      <p id="error" class="error" role="alert" hidden></p>
+      <p class="first-run-note">La primera consulta puede tardar mientras se descargan y cargan los modelos.</p>
+    </section>
 
-    {% if result %}
-    <div class="grid">
-      <div class="card">
-        <h2>Sentimiento</h2>
-        <p><strong>Etiqueta:</strong> {{ result.sentiment.label }}</p>
-        <p><strong>Polaridad:</strong> {{ result.sentiment.polarity }}</p>
-        <p><strong>Subjetividad:</strong> {{ result.sentiment.subjectivity }}</p>
-        <p><strong>Clasificación:</strong> {{ result.classification }}</p>
+    <section id="results" class="results" aria-live="polite" hidden>
+      <div class="result-grid top-grid">
+        <article class="panel result-card accent-positive">
+          <p class="kicker">Sentimiento</p>
+          <div class="metric-row">
+            <h2 id="sentiment-label">—</h2>
+            <span id="sentiment-confidence" class="score">—</span>
+          </div>
+          <div id="sentiment-bars" class="bars"></div>
+          <p id="sentiment-model" class="model-note"></p>
+        </article>
+
+        <article class="panel result-card accent-blue">
+          <p class="kicker">Clasificación contextual</p>
+          <div class="metric-row">
+            <h2 id="classification-label">—</h2>
+            <span id="classification-confidence" class="score">—</span>
+          </div>
+          <div id="classification-bars" class="bars"></div>
+          <p id="classification-model" class="model-note"></p>
+        </article>
       </div>
-      <div class="card">
-        <h2>Métrica básica</h2>
-        <p><strong>Caracteres:</strong> {{ result.length.characters }}</p>
-        <p><strong>Palabras:</strong> {{ result.length.words }}</p>
+
+      <article class="panel summary-card">
+        <p class="kicker">Resumen extractivo</p>
+        <p id="summary" class="summary-text"></p>
+      </article>
+
+      <div class="result-grid">
+        <article class="panel result-card">
+          <div class="section-heading small">
+            <div>
+              <p class="kicker">NER</p>
+              <h2>Entidades</h2>
+            </div>
+            <span id="entity-count" class="counter"></span>
+          </div>
+          <div id="entities" class="chips"></div>
+        </article>
+
+        <article class="panel result-card">
+          <div class="section-heading small">
+            <div>
+              <p class="kicker">TF-IDF</p>
+              <h2>Palabras clave</h2>
+            </div>
+          </div>
+          <div id="keywords" class="chips"></div>
+        </article>
       </div>
-    </div>
 
-    <div class="card">
-      <h2>Resumen</h2>
-      <p>{{ result.summary }}</p>
-    </div>
-
-    <div class="card">
-      <h2>Keywords</h2>
-      {% for kw in result.keywords %}
-        <span class="pill">{{ kw }}</span>
-      {% endfor %}
-    </div>
-
-    <div class="card">
-      <h2>Entidades detectadas</h2>
-      {% for e in result.entities_like %}
-        <span class="pill">{{ e.text }} ({{ e.count }})</span>
-      {% endfor %}
-    </div>
-    {% endif %}
-  </div>
+      <footer class="run-meta">
+        <span id="metrics"></span>
+        <span id="processing-time"></span>
+      </footer>
+    </section>
+  </main>
+  <script src="/static/app.js" defer></script>
 </body>
 </html>

@@ -1,0 +1,8 @@
+{"text":"El servicio fue excelente y resolvieron mi problema en minutos.","sentiment":"positivo","classification":"felicitación","labels":["queja","felicitación","consulta","soporte técnico"]}
+{"text":"La aplicación se bloquea cada vez que intento pagar, necesito ayuda.","sentiment":"negativo","classification":"soporte técnico","labels":["queja","felicitación","consulta","soporte técnico"]}
+{"text":"¿Cuál es el horario de atención de la oficina en Guadalajara?","sentiment":"neutral","classification":"consulta","labels":["queja","felicitación","consulta","soporte técnico"]}
+{"text":"Estoy muy molesto: el pedido llegó tarde y además estaba roto.","sentiment":"negativo","classification":"queja","labels":["queja","felicitación","consulta","soporte técnico"]}
+{"text":"Gracias al equipo de Acme por una atención rápida y amable.","sentiment":"positivo","classification":"felicitación","labels":["queja","felicitación","consulta","soporte técnico"]}
+{"text":"Necesito cambiar el correo asociado con mi cuenta.","sentiment":"neutral","classification":"soporte técnico","labels":["queja","felicitación","consulta","soporte técnico"]}
+{"text":"El producto cumple con las especificaciones indicadas en el sitio.","sentiment":"neutral","classification":"consulta","labels":["queja","felicitación","consulta","soporte técnico"]}
+{"text":"Llevo tres días esperando respuesta; este servicio es pésimo.","sentiment":"negativo","classification":"queja","labels":["queja","felicitación","consulta","soporte técnico"]}
